@@ -97,6 +97,44 @@ stringData:
   whitelist-sync.txt: cn=cluster-access,ou=idp,dc=company,dc=tld
 type: Opaque
 ---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  labels:
+    name: allow-ldap-sync-company-ldap-egress
+  name: allow-ldap-sync-company-ldap-egress
+  namespace: openshift-config
+spec:
+  egress:
+    - ports:
+        - port: 5353
+          protocol: UDP
+        - port: 5353
+          protocol: TCP
+      to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: openshift-dns
+          podSelector:
+            matchLabels:
+              dns.operator.openshift.io/daemonset-dns: default
+    - ports:
+        - port: 6443
+          protocol: TCP
+        - port: 443
+          protocol: TCP
+    - ports:
+        - port: 389
+          protocol: TCP
+        - port: 636
+          protocol: TCP
+  ingress: []
+  podSelector:
+    matchLabels:
+      name: ldap-sync-company-ldap
+  policyTypes:
+    - Egress
+---
 apiVersion: batch/v1
 kind: CronJob
 metadata:
@@ -259,6 +297,44 @@ stringData:
   whitelist-prune.txt: ''
   whitelist-sync.txt: ''
 type: Opaque
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  labels:
+    name: allow-ldap-sync-other-ldap-egress
+  name: allow-ldap-sync-other-ldap-egress
+  namespace: openshift-config
+spec:
+  egress:
+    - ports:
+        - port: 5353
+          protocol: UDP
+        - port: 5353
+          protocol: TCP
+      to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: openshift-dns
+          podSelector:
+            matchLabels:
+              dns.operator.openshift.io/daemonset-dns: default
+    - ports:
+        - port: 6443
+          protocol: TCP
+        - port: 443
+          protocol: TCP
+    - ports:
+        - port: 389
+          protocol: TCP
+        - port: 636
+          protocol: TCP
+  ingress: []
+  podSelector:
+    matchLabels:
+      name: ldap-sync-other-ldap
+  policyTypes:
+    - Egress
 ---
 apiVersion: batch/v1
 kind: CronJob

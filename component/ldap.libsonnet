@@ -70,6 +70,50 @@ local syncConfig(namespace, idp, sa) =
         [files.whitelist_prune]: if std.objectHas(idp.ldap.sync, 'whitelist_prune') then idp.ldap.sync.whitelist_prune else '',
       },
     }),
+    com.namespaced(namespace, kube.NetworkPolicy('allow-%s-egress' % name) {
+      spec+: {
+        podSelector: {
+          matchLabels: {
+            name: name,
+          },
+        },
+        policyTypes: [ 'Egress' ],
+        egress: [
+          {
+            to: [
+              {
+                namespaceSelector: {
+                  matchLabels: {
+                    'kubernetes.io/metadata.name': 'openshift-dns',
+                  },
+                },
+                podSelector: {
+                  matchLabels: {
+                    'dns.operator.openshift.io/daemonset-dns': 'default',
+                  },
+                },
+              },
+            ],
+            ports: [
+              { protocol: 'UDP', port: 5353 },
+              { protocol: 'TCP', port: 5353 },
+            ],
+          },
+          {
+            ports: [
+              { protocol: 'TCP', port: 6443 },
+              { protocol: 'TCP', port: 443 },
+            ],
+          },
+          {
+            ports: [
+              { protocol: 'TCP', port: 389 },
+              { protocol: 'TCP', port: 636 },
+            ],
+          },
+        ],
+      },
+    }),
 
     local n = std.foldl(function(x, y) x + y, std.encodeUTF8(std.md5(inv.parameters.cluster.name)), 0);
     local config_volume = 'sync-config';
