@@ -190,4 +190,5 @@ local removeKubeAdmin =
   '40_remove_kubeadmin_managedresource': removeKubeAdmin,
   '50_self_provisioning': sp.selfProvisioning,
   [if params.groupPrune.enabled then '60_group_prune']: groupPrune,
+  '51_restrict_templateinstances': import 'restrict-templateinstances.libsonnet',
 }

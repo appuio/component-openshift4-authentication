@@ -29,6 +29,9 @@ parameters:
       # my-secret-example:
       #   key: <stringDataContent>
 
+    # Workaround for CVE-2026-140094, privilege escalation via template instances.
+    # https://access.redhat.com/security/cve/cve-2026-140094#cve-cvss
+    restrictTemplateInstances: false
 
     images:
       sync:

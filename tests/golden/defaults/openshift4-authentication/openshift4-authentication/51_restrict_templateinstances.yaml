@@ -1,0 +1,34 @@
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicy
+metadata:
+  annotations:
+    description: |
+      Workaround for CVE-2026-140094, privilege escalation via TemplateInstances.
+      This policy restricts the creation and update of TemplateInstances to the system:admin user only.
+  name: restrict-templateinstances-to-admin
+spec:
+  failurePolicy: Fail
+  matchConstraints:
+    resourceRules:
+      - apiGroups:
+          - template.openshift.io
+        apiVersions:
+          - v1
+        operations:
+          - CREATE
+          - UPDATE
+        resources:
+          - templateinstances
+  validations:
+    - expression: request.userInfo.username == 'system:admin'
+      message: TemplateInstances can only be created or updated by system:admin.
+      reason: Forbidden
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata:
+  name: restrict-templateinstances-to-admin
+spec:
+  policyName: restrict-templateinstances-to-admin
+  validationActions:
+    - Deny
